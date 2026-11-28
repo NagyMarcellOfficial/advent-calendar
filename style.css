@@ -125,6 +125,16 @@ body.is-loading .page {
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
 }
 
+.loader-status {
+  margin: -8px 0 0;
+  min-height: 1.4em; /* keeps the layout steady as messages change */
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: rgba(255, 255, 255, 0.85);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+}
+
 .page {
   position: relative;
   z-index: 1; /* title, calendar and waveforms sit above the snow */

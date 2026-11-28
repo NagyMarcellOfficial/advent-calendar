@@ -76,12 +76,14 @@ async function loadOne(cache, url, onFraction) {
   blobUrls.set(url, URL.createObjectURL(blob));
 }
 
-// Loads all songs. onProgress(loaded) is called with the number of songs
-// loaded so far, fractional while one is mid-download (e.g. 12.4).
+// Loads all songs. onProgress(loaded, completed) is called as bytes arrive:
+// `loaded` is fractional while songs are mid-download (e.g. 12.4, for a smooth
+// progress bar); `completed` is the whole number of finished songs.
 export async function preloadSongs(onProgress = () => {}) {
   const urls = allSongUrls();
   const fractions = new Array(urls.length).fill(0);
-  const report = () => onProgress(fractions.reduce((a, b) => a + b, 0));
+  let completed = 0;
+  const report = () => onProgress(fractions.reduce((a, b) => a + b, 0), completed);
 
   const cache = await openCache();
   let next = 0;
@@ -97,6 +99,7 @@ export async function preloadSongs(onProgress = () => {}) {
         console.warn("Song preload failed, it will stream instead:", e);
       }
       fractions[i] = 1;
+      completed += 1;
       report();
     }
   };
