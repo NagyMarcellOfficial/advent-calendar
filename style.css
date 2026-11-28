@@ -18,9 +18,27 @@ body {
   margin: 0;
   font-family: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
   color: var(--ink);
-  background: #2a1a10 url("images/background4.jpg") center / cover no-repeat fixed;
+  background: #3b2512 url("images/background4.jpg") center / cover no-repeat fixed;
   user-select: none;
   -webkit-user-select: none;
+}
+
+/* ---------- Background cover ---------- */
+/* Warm brown layer (with a hint of gold in the middle) over the background
+   photo while it downloads; fades out over 3 seconds. Snow, loader and
+   credit stay on top of it. */
+.bg-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 40%, #7a5428 0%, #5a3b1c 45%, #3b2512 100%);
+  animation: bg-cover-fade 3s ease-in forwards;
+}
+
+@keyframes bg-cover-fade {
+  from { opacity: 1; }
+  to   { opacity: 0; visibility: hidden; }
 }
 
 /* ---------- Snow (behind all page content) ---------- */
