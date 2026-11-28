@@ -1,0 +1,422 @@
+:root {
+  /* Calendar edge length: fits the laptop viewport with room for title + reveal area */
+  --cal: min(62vw, calc(100vh - 250px));
+  --wave-w: clamp(60px, calc((100vw - var(--cal) - 140px) / 2), 280px);
+  --red: #b3202a;
+  --red-dark: #8c141d;
+  --gold: #f2c14e;
+  --ink: #2b1a12;
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: #2a1a10 url("images/background4.jpg") center / cover no-repeat fixed;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ---------- Snow (behind all page content) ---------- */
+.snow {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+.snow.is-paused { opacity: 0; }
+
+.page {
+  position: relative;
+  z-index: 1; /* title, calendar and waveforms sit above the snow */
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px;
+}
+
+/* ---------- Title ---------- */
+.title {
+  margin: 0 0 18px;
+  font-family: "Mountains of Christmas", Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(2.2rem, 5.5vh, 3.4rem);
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65), 0 0 2px rgba(0, 0, 0, 0.8);
+  letter-spacing: 0.02em;
+}
+
+/* ---------- Stage: waveform | calendar | waveform ---------- */
+.stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+}
+
+.wave {
+  width: var(--wave-w);
+  height: calc(var(--cal) * 0.5);
+  flex: none;
+  pointer-events: none;
+}
+
+/* ---------- Calendar ---------- */
+.calendar-frame {
+  --frame: calc(var(--cal) * 0.028);
+  background: #fff;
+  padding: var(--frame);
+  border-radius: 16px;
+  /* Inset glow: gold at the outer edge fading to white toward the calendar —
+     an inset shadow keeps the fade even on all four sides and corners. */
+  box-shadow:
+    inset 0 0 calc(var(--frame) * 0.9) calc(var(--frame) * 0.3) #f2c14e,
+    0 0 calc(var(--frame) * 1.2) rgba(242, 193, 78, 0.55),
+    0 18px 50px rgba(0, 0, 0, 0.55);
+}
+
+.calendar {
+  width: var(--cal);
+  height: var(--cal);
+  padding: calc(var(--cal) * 0.03);
+  border-radius: 10px;
+  background: url("images/calendar2.jpg") center / cover no-repeat;
+}
+
+.grid {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  gap: calc(var(--cal) * 0.022);
+}
+
+.cell {
+  position: relative;
+  background: #fff;
+  border-radius: 8px;
+  padding: 5%;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.cell.drop-target {
+  transform: scale(1.05);
+  box-shadow: 0 0 0 3px var(--gold), 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.card.dragging { opacity: 0.35; }
+
+.card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 5px;
+  pointer-events: none;
+  background: #f3efe9;
+}
+
+/* Play / pause (+ restart while playing) */
+.controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  z-index: 3;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6%;
+  pointer-events: none;
+}
+
+.play-btn,
+.restart-btn {
+  flex: none;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  background: rgba(20, 14, 10, 0.55);
+  color: #fff;
+  cursor: pointer;
+  pointer-events: auto;
+  backdrop-filter: blur(2px);
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.play-btn { width: 40%; }
+.restart-btn { width: 28%; display: none; }
+.card.is-playing .restart-btn { display: grid; }
+
+.play-btn:hover,
+.restart-btn:hover {
+  background: rgba(179, 32, 42, 0.9);
+  transform: scale(1.08);
+}
+
+.play-btn svg,
+.restart-btn svg { width: 50%; height: 50%; fill: currentColor; }
+.play-btn .icon-pause { display: none; }
+.card.is-playing .play-btn { background: rgba(179, 32, 42, 0.9); }
+.card.is-playing .play-btn .icon-play { display: none; }
+.card.is-playing .play-btn .icon-pause { display: block; }
+
+/* Slot number: belongs to the cell, not the card */
+.slot-number {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 4;
+  min-width: 1.9em;
+  padding: 0.15em 0.4em 0.1em;
+  font-size: max(11px, calc(var(--cal) * 0.022));
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--red);
+  background: #fff;
+  border-radius: 0 7px 0 8px;
+  pointer-events: none;
+}
+
+/* Check highlight */
+.overlay {
+  position: absolute;
+  inset: 5%;
+  z-index: 2;
+  border-radius: 5px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease, background 0.25s ease;
+}
+
+.overlay.correct { background: rgba(34, 170, 80, 0.55); opacity: 1; }
+.overlay.wrong   { background: rgba(214, 34, 34, 0.55); opacity: 1; }
+
+/* ---------- Reveal area ---------- */
+.reveal-area {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.reveal-text,
+.reveal-counter {
+  margin: 0;
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+}
+
+.reveal-text { font-size: 1.15rem; font-weight: 800; }
+.reveal-counter { font-size: 0.9rem; font-weight: 600; }
+
+.reveal-btn {
+  padding: 0.55em 2.2em;
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #fff;
+  background: var(--red);
+  border: 2px solid var(--gold);
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.reveal-btn:hover:not(:disabled) { background: var(--red-dark); transform: translateY(-1px); }
+.reveal-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ---------- Dev panel ---------- */
+.dev-panel {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 40;
+  width: 240px;
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 13px;
+  color: #222;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.dev-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.dev-close {
+  border: 0;
+  background: none;
+  font-size: 15px;
+  line-height: 1;
+  padding: 4px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.dev-close:hover { background: #eee; }
+
+.dev-row { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.dev-indent { padding-left: 24px; }
+.dev-row select { flex: 1; font: inherit; }
+.dev-row select:disabled { opacity: 0.5; }
+
+.dev-status {
+  margin: 0;
+  padding: 6px 8px;
+  font-size: 12px;
+  color: #555;
+  background: #f4f4f4;
+  border-radius: 6px;
+}
+
+.dev-btn {
+  padding: 7px 10px;
+  font: inherit;
+  font-weight: 600;
+  color: #222;
+  background: #f0f0f0;
+  border: 1px solid #d4d4d4;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.dev-btn:hover { background: #e6e6e6; }
+.dev-danger { color: #fff; background: #c0392b; border-color: #a93226; }
+.dev-danger:hover { background: #a93226; }
+
+.dev-confirm { display: flex; align-items: center; gap: 6px; }
+.dev-confirm span { flex: 1; font-weight: 600; }
+
+/* ---------- Win ---------- */
+.win-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(10, 5, 2, 0.55);
+  cursor: pointer;
+}
+
+.win-overlay[hidden] { display: none; }
+
+.win-card {
+  text-align: center;
+  color: #fff;
+  animation: pop-in 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.countdown {
+  margin: 0;
+  font-family: "Mountains of Christmas", Georgia, serif;
+  font-size: clamp(8rem, 30vh, 16rem);
+  line-height: 1;
+  color: var(--gold);
+  text-shadow: 0 6px 0 var(--red-dark), 0 14px 40px rgba(0, 0, 0, 0.6);
+  animation: count-pop 1.333s ease-out both;
+}
+
+@keyframes count-pop {
+  0%   { transform: scale(0.3); opacity: 0; }
+  25%  { transform: scale(1.08); opacity: 1; }
+  45%  { transform: scale(1); }
+  85%  { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.3); opacity: 0; }
+}
+
+.win-title {
+  /* Scaled from JS on each beat of the winning song (--pulse is 1.00–1.10) */
+  transform: scale(var(--pulse, 1));
+  transform-origin: center;
+  will-change: transform;
+  margin: 0;
+  font-family: "Mountains of Christmas", Georgia, serif;
+  font-size: clamp(3.5rem, 11vw, 7.5rem);
+  line-height: 1;
+  color: var(--gold);
+  text-shadow: 0 4px 0 var(--red-dark), 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+
+.win-sub {
+  margin: 18px 0 0;
+  line-height: 1.5;
+  font-size: clamp(1.1rem, 2.4vw, 1.6rem);
+  font-weight: 800;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+}
+
+.win-hint {
+  margin: 22px 0 0;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+@keyframes pop-in {
+  from { transform: scale(0.4); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+
+/* ---------- Credit ---------- */
+.credit {
+  position: fixed;
+  right: 16px;
+  bottom: 12px;
+  z-index: 55; /* stays visible above the win overlay */
+  font-family: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.85);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+}
+
+.confetti-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}

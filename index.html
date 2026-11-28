@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Luca's calendar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas class="snow" id="snow" aria-hidden="true"></canvas>
+
+  <main class="page">
+    <h1 class="title">Luca's calendar</h1>
+
+    <div class="stage">
+      <canvas class="wave wave-left" id="waveLeft" aria-hidden="true"></canvas>
+      <div class="calendar-frame">
+        <div class="calendar">
+          <div class="grid" id="grid"></div>
+        </div>
+      </div>
+      <canvas class="wave wave-right" id="waveRight" aria-hidden="true"></canvas>
+    </div>
+
+    <section class="reveal-area" id="revealArea" hidden>
+      <p class="reveal-text" id="revealText"></p>
+      <button class="reveal-btn" id="revealBtn" type="button">Reveal</button>
+      <p class="reveal-counter" id="revealCounter"></p>
+    </section>
+  </main>
+
+  <aside class="dev-panel" id="devPanel" hidden>
+    <header class="dev-header">
+      <span>Dev settings</span>
+      <button class="dev-close" id="devClose" type="button" aria-label="Close dev settings">✕</button>
+    </header>
+    <label class="dev-row">
+      <input type="checkbox" id="devMock">
+      <span>Mock special dates</span>
+    </label>
+    <label class="dev-row dev-indent">
+      <span>Date</span>
+      <select id="devMockDay">
+        <option value="6">December 6</option>
+        <option value="13">December 13</option>
+        <option value="20">December 20</option>
+        <option value="22">December 22</option>
+      </select>
+    </label>
+    <p class="dev-status" id="devStatus"></p>
+    <button class="dev-btn" id="devTestReveal" type="button">Test reveal</button>
+    <button class="dev-btn" id="devClearHighlights" type="button">Clear highlights</button>
+    <button class="dev-btn" id="devTestWin" type="button">Test win</button>
+    <button class="dev-btn dev-danger" id="devReset" type="button">Reset game</button>
+    <div class="dev-confirm" id="devConfirm" hidden>
+      <span>Reset everything?</span>
+      <button class="dev-btn dev-danger" id="devResetYes" type="button">Yes</button>
+      <button class="dev-btn" id="devResetNo" type="button">Cancel</button>
+    </div>
+  </aside>
+
+  <div class="win-overlay" id="winOverlay" hidden>
+    <p class="countdown" id="countdown" hidden></p>
+    <div class="win-card" id="winCard" hidden>
+      <p class="win-title" id="winTitle">You did it, Luca!</p>
+      <p class="win-sub">All 25 songs are in the right place. Merry Christmas! 🎄<br>Thanks for playing!</p>
+      <p class="win-hint">Click anywhere to close</p>
+    </div>
+  </div>
+
+  <footer class="credit">made by Kutya</footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

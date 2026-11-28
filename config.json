@@ -8,15 +8,15 @@
     { "id": 4,  "image": "justinbieber",   "song": "Justin Bieber - Mistletoe Official Music Video.mp3" },
     { "id": 5,  "image": "spicegirls",     "song": "Spice Girls - Christmas Wrapping.mp3" },
     { "id": 6,  "image": "arianagrande",   "song": "Ariana Grande - Santa Tell Me Official Video.mp3" },
-    { "id": 7,  "image": "nsync",          "song": "_NSYNC - Merry Christmas Happy Holidays Official HD Video.mp3" },
+    { "id": 7,  "image": "nsync",          "song": "NSYNC - Merry Christmas Happy Holidays Remastered Audio HQ.mp3" },
     { "id": 8,  "image": "charlieputh",    "song": "Charlie Puth - December 25th Official Audio.mp3" },
     { "id": 9,  "image": "zaralarsson",    "song": "Zara Larsson - Winter Song Official Audio.mp3" },
     { "id": 10, "image": "kesha",          "song": "Kesha - Holiday Road Official Audio.mp3" },
     { "id": 11, "image": "johnlegend",     "song": "John Legend - This Christmas Official Audio.mp3" },
     { "id": 12, "image": "pentatonix",     "song": "Pentatonix - Please Santa Please Official Video.mp3" },
-    { "id": 13, "image": "mileycyrus",     "song": "Miley Cyrus - Sleigh Ride FULL HD.mp3" },
+    { "id": 13, "image": "mileycyrus",     "song": "Miley Cyrus - Sleigh Ride Fireplace Video - Christmas Songs.mp3" },
     { "id": 14, "image": "avamax",         "song": "Ava Max - 1 Wish Official Video.mp3" },
-    { "id": 15, "image": "eltonjohn",      "song": "Elton John - Step Into Christmas.mp3" },
+    { "id": 15, "image": "eltonjohn",      "song": "Elton John - Step Into Christmas Lyric Video.mp3" },
     { "id": 16, "image": "sabrinacarpenter", "song": "Sabrina Carpenter - A Nonsense Christmas Official Audio.mp3" },
     { "id": 17, "image": "ladygaga",       "song": "Lady Gaga - Santa Claus Is Coming To Town.mp3" },
     { "id": 18, "image": "gasparlaci",     "song": "Gaspar Laci - Hull a h Official Visualizer.mp3" },
@@ -28,5 +28,6 @@
     { "id": 24, "image": "meghantrainor",  "song": "Meghan Trainor - Ill Be Home Audio.mp3" },
     { "id": 25, "image": "katyperry",      "song": "Katy Perry - Cozy Little Christmas Lyrics.mp3" }
   ],
-  "initialOrder": [12, 10, 9, 17, 22, 1, 19, 13, 25, 5, 14, 7, 11, 16, 8, 21, 23, 24, 6, 18, 4, 15, 3, 20, 2]
+  "initialOrder": [12, 10, 9, 17, 22, 1, 19, 13, 25, 5, 14, 7, 11, 16, 8, 21, 23, 24, 6, 18, 4, 15, 3, 20, 2],
+  "winningSong": "gecigrnt-karcsony-teljes-verzi_EjXcd1x2.mp3"
 }
