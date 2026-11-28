@@ -5,6 +5,7 @@ import { playTrack, stopTrack, getLoadedId } from "./audio.js";
 import { onFrame } from "./waveform.js";
 import { launchConfetti } from "./confetti.js";
 import { pauseSnow, resumeSnow } from "./snow.js";
+import { getSongSrc } from "./songs-cache.js";
 
 const WIN_SONG_KEY = "win";
 const COUNTDOWN_STEP_MS = 1333; // 3 → 2 → 1 spread over 4 seconds (keep in sync with .countdown in CSS)
@@ -19,24 +20,10 @@ let countdownTimer = null;
 let winShown = false;
 let celebrationToken = 0;
 
-// ---------- Winning song preload ----------
-// The winning song is large, so it's downloaded in the background after the
-// page loads and played from memory, making the win start instantly.
-let winSongBlobUrl = null;
-
-export function preloadWinningSong() {
-  if (!store.config.winningSong) return;
-  fetch(winningSongUrl())
-    .then((res) => (res.ok ? res.blob() : Promise.reject(new Error(res.status))))
-    .then((blob) => {
-      winSongBlobUrl = URL.createObjectURL(blob);
-    })
-    .catch((e) => console.warn("Winning song preload failed, will stream instead:", e));
-}
-
+// The winning song is preloaded with all the others (songs-cache.js).
 function playWinningSong() {
   if (!store.config.winningSong) return Promise.resolve();
-  return playTrack(winSongBlobUrl || winningSongUrl(), WIN_SONG_KEY);
+  return playTrack(getSongSrc(winningSongUrl()), WIN_SONG_KEY);
 }
 
 // ---------- Sequence ----------
@@ -123,9 +110,4 @@ export function initWin() {
     if (winShown) hideWin(); // ignore clicks during the countdown
   });
   onFrame(updatePulse);
-
-  // Give the covers a head start, then fetch the winning song quietly.
-  const schedule = () => setTimeout(preloadWinningSong, 1500);
-  if (document.readyState === "complete") schedule();
-  else window.addEventListener("load", schedule, { once: true });
 }

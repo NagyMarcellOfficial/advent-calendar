@@ -9,8 +9,16 @@
   <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="is-loading">
   <canvas class="snow" id="snow" aria-hidden="true"></canvas>
+
+  <div class="loader" id="loader" role="status" aria-live="polite">
+    <p class="loader-text" id="loaderText">Loading Luca's calendar…</p>
+    <div class="loader-track">
+      <div class="loader-fill" id="loaderFill"></div>
+    </div>
+    <p class="loader-percent" id="loaderPercent">0%</p>
+  </div>
 
   <main class="page">
     <h1 class="title">Luca's calendar</h1>

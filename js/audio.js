@@ -2,6 +2,7 @@
 // positions, extra tracks (the winning song), and the Web Audio analyser
 // that feeds the waveform.
 import { cellById, songUrl } from "./store.js";
+import { getSongSrc } from "./songs-cache.js";
 
 export const audio = new Audio();
 audio.preload = "none";
@@ -73,7 +74,7 @@ export function togglePlay(id) {
   audio.pause();
 
   if (loadedId !== id) {
-    audio.src = songUrl(cellById(id));
+    audio.src = getSongSrc(songUrl(cellById(id)));
     loadedId = id;
     const resumeAt = positions[id] || 0;
     if (resumeAt > 0) {

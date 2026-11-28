@@ -2,6 +2,8 @@
 //
 //   store.js     config, saved state, localStorage
 //   dates.js     active special date, mock dates, 2 AM reset boundary
+//   loader.js    loading screen + progress bar until everything is ready
+//   songs-cache.js  downloads all songs once, plays them from cache/memory
 //   audio.js     shared player (play/pause/resume/restart), analyser
 //   grid.js      5×5 calendar, cards, highlights, drag & drop
 //   reveal.js    Reveal button, checks left, highlight expiry
@@ -11,12 +13,13 @@
 //   snow.js      background snowfall
 //   dev.js       hidden dev settings panel
 import { loadConfig, loadState, saveState } from "./store.js";
-import { buildGrid, showGridError } from "./grid.js";
+import { buildGrid } from "./grid.js";
 import { initReveal } from "./reveal.js";
 import { initWaveform } from "./waveform.js";
 import { initWin } from "./win.js";
 import { initSnow } from "./snow.js";
 import { initDev } from "./dev.js";
+import { loadEverything, showLoadError } from "./loader.js";
 
 async function init() {
   initSnow();
@@ -24,7 +27,7 @@ async function init() {
   try {
     await loadConfig();
   } catch (e) {
-    showGridError("Could not load config.json. Serve this folder over HTTP (e.g. VS Code Live Server).");
+    showLoadError("Could not load config.json. Serve this folder over HTTP (e.g. VS Code Live Server).");
     console.error(e);
     return;
   }
@@ -36,6 +39,10 @@ async function init() {
   initWaveform();
   initWin();
   initDev();
+
+  // The game is built but hidden behind the loading screen until every
+  // image and song is ready.
+  await loadEverything();
 }
 
 init();
