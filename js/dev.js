@@ -1,7 +1,7 @@
 // Hidden dev settings panel (5 quick clicks on the background).
 import { store, saveState, freshState } from "./store.js";
-import { activeCheckpoint } from "./dates.js";
-import { placeCards, renderHighlights } from "./grid.js";
+import { activeCheckpoint, unlockedCount, MOCKABLE_DATES } from "./dates.js";
+import { placeCards, renderHighlights, renderUnlocks } from "./grid.js";
 import { runCheck, updateReveal } from "./reveal.js";
 import { celebrate, hideWin } from "./win.js";
 import { stopAudio } from "./audio.js";
@@ -17,10 +17,24 @@ const devStatus = $("devStatus");
 const devReset = $("devReset");
 const devConfirm = $("devConfirm");
 
+const MONTH_NAMES = { 10: "November", 11: "December" };
+const dateValue = (d) => `${d.month}-${d.day}`;
+
+function fillDateOptions() {
+  devMockDay.innerHTML = "";
+  MOCKABLE_DATES.forEach((d) => {
+    const opt = document.createElement("option");
+    opt.value = dateValue(d);
+    opt.textContent = `${MONTH_NAMES[d.month]} ${d.day}`;
+    devMockDay.appendChild(opt);
+  });
+}
+
 function openDevPanel() {
   const { mock } = store.state;
   devMock.checked = mock.enabled;
-  devMockDay.value = String(mock.day);
+  devMockDay.value = dateValue(mock);
+  if (devMockDay.selectedIndex < 0) devMockDay.selectedIndex = 0;
   devMockDay.disabled = !mock.enabled;
   devConfirm.hidden = true;
   devReset.hidden = false;
@@ -30,18 +44,21 @@ function openDevPanel() {
 
 function updateDevStatus() {
   const { state } = store;
+  const unlocked = `Unlocked: ${unlockedCount()}/25`;
   const cp = activeCheckpoint();
   if (!cp) {
-    devStatus.textContent = "No check active today. Test reveal checks all 25.";
+    devStatus.textContent = `${unlocked} · no check active (Test reveal checks all 25)`;
     return;
   }
   const solved = state.solved[cp.day] ? " · solved" : "";
-  devStatus.textContent = `Active: Dec ${cp.day} → first ${cp.count} · ${state.checks[cp.day]} checks left${solved}`;
+  devStatus.textContent =
+    `${unlocked} · Check: Dec ${cp.day} → first ${cp.count} · ${state.checks[cp.day]} left${solved}`;
 }
 
 function refresh() {
   saveState();
   updateReveal();
+  renderUnlocks();
 }
 
 export function initDev() {
@@ -73,8 +90,11 @@ export function initDev() {
     refresh();
   });
 
+  fillDateOptions();
   devMockDay.addEventListener("change", () => {
-    store.state.mock.day = Number(devMockDay.value);
+    const [month, day] = devMockDay.value.split("-").map(Number);
+    store.state.mock.month = month;
+    store.state.mock.day = day;
     refresh();
   });
 

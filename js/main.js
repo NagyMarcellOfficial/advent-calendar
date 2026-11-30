@@ -12,7 +12,7 @@
 //   confetti.js  confetti burst
 //   snow.js      background snowfall
 //   dev.js       hidden dev settings panel
-import { loadConfig, loadState, saveState } from "./store.js";
+import { store, loadConfig, loadState, saveState } from "./store.js";
 import { buildGrid } from "./grid.js";
 import { initReveal } from "./reveal.js";
 import { initWaveform } from "./waveform.js";
@@ -31,6 +31,8 @@ async function init() {
     console.error(e);
     return;
   }
+
+  document.getElementById("appVersion").textContent = store.config.version || "";
 
   loadState();
   saveState();

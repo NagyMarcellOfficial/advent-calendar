@@ -38,7 +38,7 @@ export function freshState(mock) {
     solved,
     highlights: {},
     highlightsSetAt: 0,
-    mock: mock || { enabled: false, day: 6 },
+    mock: mock || { enabled: false, month: 10, day: 29 }, // month is 0-based (10 = November)
   };
 }
 
@@ -61,6 +61,9 @@ export function loadState() {
     store.state = freshState();
     return;
   }
+
+  // Older saves stored only a December day for the mock date.
+  if (saved.mock && saved.mock.month === undefined) saved.mock.month = 11;
 
   const base = freshState(saved.mock);
   store.state = {

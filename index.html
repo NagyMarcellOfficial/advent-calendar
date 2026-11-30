@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" translate="no" class="notranslate">
 <head>
   <meta charset="UTF-8">
+  <!-- Stop browsers from auto-translating the page (Chrome turned "18" into "18 éves") -->
+  <meta name="google" content="notranslate">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Luca's calendar</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -53,12 +55,7 @@
     </label>
     <label class="dev-row dev-indent">
       <span>Date</span>
-      <select id="devMockDay">
-        <option value="6">December 6</option>
-        <option value="13">December 13</option>
-        <option value="20">December 20</option>
-        <option value="22">December 22</option>
-      </select>
+      <select id="devMockDay"></select>
     </label>
     <p class="dev-status" id="devStatus"></p>
     <button class="dev-btn" id="devTestReveal" type="button">Test reveal</button>
@@ -81,7 +78,10 @@
     </div>
   </div>
 
-  <footer class="credit">made by Kutya</footer>
+  <footer class="credit">
+    <span>made by Kutya</span>
+    <span class="credit-version" id="appVersion"></span>
+  </footer>
 
   <script type="module" src="js/main.js"></script>
 </body>

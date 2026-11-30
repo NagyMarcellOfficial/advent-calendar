@@ -205,18 +205,70 @@ body.is-loading .page {
   gap: calc(var(--cal) * 0.022);
 }
 
+/* A slot: fixed in the grid. Its inner element flips between the front
+   (cover) and back (name) faces. */
 .cell {
+  --cell-bg: #fff;
+  --unlocked-bg: var(--gold);  /* frame around the cover when unlocked */
+  --name-bg: #e6f4e4;          /* very light green back side */
   position: relative;
-  background: #fff;
   border-radius: 8px;
-  padding: 5%;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  perspective: 900px;
   transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
+
+.cell.unlocked { --cell-bg: var(--unlocked-bg); cursor: pointer; }
 
 .cell.drop-target {
   transform: scale(1.05);
   box-shadow: 0 0 0 3px var(--gold), 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.cell-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+}
+
+.cell.flipped .cell-inner { transform: rotateY(180deg); }
+
+.face {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  background: var(--cell-bg);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: background 0.4s ease;
+}
+
+.face.front { padding: 5%; }
+
+.face.back {
+  background: var(--name-bg);
+  transform: rotateY(180deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8%;
+}
+
+/* Name on the back: max two lines, words never broken (size set from JS). */
+.name {
+  display: block;
+  width: 100%;
+  font-family: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  color: #1f4d2b;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+  pointer-events: none;
 }
 
 .card {
@@ -299,7 +351,8 @@ body.is-loading .page {
   line-height: 1.2;
   text-align: center;
   color: var(--red);
-  background: #fff;
+  background: var(--cell-bg);
+  transition: background 0.4s ease;
   border-radius: 0 7px 0 8px;
   pointer-events: none;
 }
@@ -510,7 +563,18 @@ body.is-loading .page {
   color: rgba(255, 255, 255, 0.85);
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
   pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
 }
+
+.credit-version {
+  font-size: 10px;
+  opacity: 0.75;
+}
+
+.credit-version:empty { display: none; }
 
 .confetti-canvas {
   position: fixed;
